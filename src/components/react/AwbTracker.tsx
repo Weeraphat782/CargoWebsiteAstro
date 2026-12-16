@@ -476,6 +476,21 @@ function FoundCard({ data }: { data: AwbFound }) {
         </div>
       </div>
 
+      <dl className="awb-parties">
+        <div>
+          <dt>OMG Ref</dt>
+          <dd>{data.omg_ref || '—'}</dd>
+        </div>
+        <div>
+          <dt>Shipper</dt>
+          <dd>{data.shipper_name || '—'}</dd>
+        </div>
+        <div>
+          <dt>Consignee</dt>
+          <dd>{data.consignee_name || '—'}</dd>
+        </div>
+      </dl>
+
       <div className="awb-route">
         <div className="awb-apt">
           <b>{data.origin?.code || '—'}</b>

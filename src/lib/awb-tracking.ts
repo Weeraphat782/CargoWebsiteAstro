@@ -34,6 +34,9 @@ export interface AwbFound {
   pieces: number | null;
   pieces_text: string | null;
   weight_kg: number | null;
+  shipper_name: string | null;
+  consignee_name: string | null;
+  omg_ref: string | null;
   milestones: AwbMilestone[];
   history: AwbHistoryEvent[];
   last_synced_at: string | null;
@@ -124,6 +127,9 @@ export function normalizeFound(body: unknown, fallbackAwb: string): AwbFound | n
     pieces: num(row.pieces),
     pieces_text: str(row.pieces_text),
     weight_kg: num(row.weight_kg),
+    shipper_name: str(row.shipper_name),
+    consignee_name: str(row.consignee_name),
+    omg_ref: str(row.omg_ref),
     milestones: milestones(row.milestones),
     history: history(row.history),
     last_synced_at: str(row.last_synced_at),
@@ -347,6 +353,9 @@ function demoShipment(partial: {
   booked: string;
   received: string;
   delivered: string;
+  shipper_name: string;
+  consignee_name: string;
+  omg_ref: string;
 }): AwbFound {
   return {
     found: true,
@@ -360,6 +369,9 @@ function demoShipment(partial: {
     pieces: 72,
     pieces_text: '72 cartons / 5 pallets',
     weight_kg: partial.weight_kg,
+    shipper_name: partial.shipper_name,
+    consignee_name: partial.consignee_name,
+    omg_ref: partial.omg_ref,
     milestones: [
       { key: 'booked', label: 'Booked', done: true, time: partial.booked, location_code: 'BKK', location_name: 'Bangkok' },
       { key: 'received', label: 'Received at BKK', done: true, time: partial.received, location_code: 'BKK', location_name: 'Bangkok' },
@@ -386,6 +398,9 @@ const DEMO_SHIPMENTS: Record<string, AwbFound> = {
     booked: '02 Dec 2026, 11:20',
     received: '11 Dec 2026, 14:05',
     delivered: '15 Dec 2026, 16:39',
+    shipper_name: 'Example Shipper Ltd',
+    consignee_name: 'Example Consignee GmbH',
+    omg_ref: 'OMG000001',
   }),
   '000-00000103': demoShipment({
     awb: '000-00000103',
@@ -393,6 +408,9 @@ const DEMO_SHIPMENTS: Record<string, AwbFound> = {
     booked: '28 Nov 2026, 09:45',
     received: '11 Dec 2026, 15:30',
     delivered: '15 Dec 2026, 16:41',
+    shipper_name: 'Sample Export Co',
+    consignee_name: 'Sample Import AG',
+    omg_ref: 'OMG000002',
   }),
 };
 

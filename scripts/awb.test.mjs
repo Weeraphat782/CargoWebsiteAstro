@@ -89,6 +89,9 @@ assert.equal(
   });
   assert.equal(found.kind, 'found');
   assert.equal(found.data.flight, 'TG970');
+  assert.equal(found.data.shipper_name, null);
+  assert.equal(found.data.consignee_name, null);
+  assert.equal(found.data.omg_ref, null);
   assert.equal(found.data.pieces, null);
   assert.equal(found.data.milestones[1].time, null);
   assert.equal(formatEventTime(found.data.milestones[0].time), '02 Dec 2026, 11:20');
@@ -121,9 +124,29 @@ assert.equal(
     delivered,
   );
   assert.equal(sparse.origin, null);
+  assert.equal(sparse.shipper_name, null);
+  assert.equal(sparse.consignee_name, null);
+  assert.equal(sparse.omg_ref, null);
   assert.deepEqual(sparse.milestones, []);
   assert.deepEqual(piecesWeightLines(sparse), { pieces: '—', weight: '' });
   assert.equal(onwardNote(sparse.destination, sparse.final_destination), null);
+}
+
+{
+  const named = normalizeFound(
+    {
+      found: true,
+      awb: delivered,
+      status: 'delivered',
+      shipper_name: '  Example Shipper Ltd  ',
+      consignee_name: '',
+      omg_ref: 'OMG000001',
+    },
+    delivered,
+  );
+  assert.equal(named.shipper_name, 'Example Shipper Ltd');
+  assert.equal(named.consignee_name, null);
+  assert.equal(named.omg_ref, 'OMG000001');
 }
 
 assert.equal(classifyAwbResponse(delivered, 404, { found: false, awb: delivered, message: 'Missing' }).kind, 'not_found');
@@ -193,6 +216,9 @@ assert.equal(classifyAwbResponse(delivered, 200, { found: false, message: 'Not y
   const demo = demoLookup(delivered);
   assert.equal(demo.kind, 'found');
   assert.equal(demo.data.status, 'delivered');
+  assert.equal(demo.data.shipper_name, 'Example Shipper Ltd');
+  assert.equal(demo.data.consignee_name, 'Example Consignee GmbH');
+  assert.equal(demo.data.omg_ref, 'OMG000001');
   assert.equal(demo.data.history[0].event_label, 'Delivered');
   assert.equal(demoLookup('000-00000070').kind, 'not_found');
 }
