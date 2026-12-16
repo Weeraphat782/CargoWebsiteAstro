@@ -24,9 +24,24 @@ function stripBase64Images(markdown: string): string {
   return stripDataUris(out);
 }
 
+/** CMS copy must not imply OMG holds GDP or ISO certification. Matches scripts/verify-build.mjs. */
+function scrubCertificationClaims(input: string): string {
+  return input
+    .replace(/\bour GDP warehousing\b/gi, 'partner GDP warehousing')
+    .replace(/\bour ISO-certified lab\b/gi, 'a partner ISO-certified lab')
+    .replace(/\bGDP-certified handling\b/gi, 'partner GDP handling')
+    .replace(/\bGDP Certified\b/gi, 'partner GDP')
+    .replace(/\bpharmaceutical-grade logistics\b/gi, 'specialized logistics');
+}
+
+// ponytail: build fails if this drifts from the verify-build forbidden-claim list
+if (scrubCertificationClaims('Our GDP warehousing') !== 'partner GDP warehousing') {
+  throw new Error('certification scrub drifted from verify-build.mjs');
+}
+
 function sanitizeArticleContent(content: string | null | undefined, slug: string): string | null {
   if (content == null) return null;
-  let next = stripBase64Images(content);
+  let next = scrubCertificationClaims(stripBase64Images(content));
   if (next.length > MAX_CONTENT_CHARS) {
     next = `${next.slice(0, MAX_CONTENT_CHARS)}\n\n*[content truncated]*`;
   }
@@ -35,7 +50,7 @@ function sanitizeArticleContent(content: string | null | undefined, slug: string
 
 function sanitizeText(value: string | null | undefined, maxLen: number): string {
   if (value == null) return '';
-  const cleaned = stripDataUris(value).trim();
+  const cleaned = scrubCertificationClaims(stripDataUris(value).trim());
   return cleaned.length > maxLen ? `${cleaned.slice(0, maxLen)}…` : cleaned;
 }
 
@@ -182,7 +197,12 @@ export async function getPublishedResources() {
     .eq('is_published', true)
     .order('published_at', { ascending: false });
   if (error) return [];
-  return data ?? [];
+  return (data ?? []).map((row) => ({
+    ...row,
+    title: sanitizeText(row.title, MAX_TITLE_CHARS),
+    excerpt: sanitizeText(row.excerpt, MAX_EXCERPT_CHARS),
+    content: sanitizeArticleContent(row.content, row.slug) ?? '',
+  }));
 }
 
 export async function getResourceBySlug(slug: string) {
@@ -195,5 +215,10 @@ export async function getResourceBySlug(slug: string) {
     .eq('is_published', true)
     .single();
   if (error || !data) return null;
-  return data;
+  return {
+    ...data,
+    title: sanitizeText(data.title, MAX_TITLE_CHARS),
+    excerpt: sanitizeText(data.excerpt, MAX_EXCERPT_CHARS),
+    content: sanitizeArticleContent(data.content, slug) ?? '',
+  };
 }
