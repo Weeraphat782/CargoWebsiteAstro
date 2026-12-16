@@ -535,7 +535,7 @@ function FoundCard({ data }: { data: AwbFound }) {
                     </>
                   ) : state === 'skipped' ? (
                     'Not yet'
-                  ) : (
+                  ) : state === 'done' ? null : (
                     'Pending'
                   )}
                 </div>
