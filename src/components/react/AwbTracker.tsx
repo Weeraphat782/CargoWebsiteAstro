@@ -21,11 +21,6 @@ import {
 } from '@/lib/awb-tracking';
 import './AwbTracker.css';
 
-const SAMPLES = [
-  { label: '217-11300004', value: '217-11300004' },
-  { label: '2 AWBs', value: '217-11300004, 217-11508766' },
-];
-
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -224,7 +219,6 @@ export default function AwbTracker({ demo = false, apiBase }: Props) {
           </svg>
           Track Your AWB
         </h2>
-        <span className="awb-tracker-fmt">Air Waybill · e.g. 217-11300004</span>
       </div>
 
       <form
@@ -252,7 +246,7 @@ export default function AwbTracker({ demo = false, apiBase }: Props) {
             ref={inputRef}
             className="awb-input"
             rows={1}
-            placeholder="Enter AWB number(s), e.g. 217-1130 0004"
+            placeholder="Enter AWB number(s), e.g. XXX-XXXXXXXX"
             autoComplete="off"
             spellCheck={false}
             inputMode="text"
@@ -293,20 +287,7 @@ export default function AwbTracker({ demo = false, apiBase }: Props) {
       )}
 
       <div className="awb-foot" id={hintId}>
-        <span className="awb-lbl">Separate multiple AWBs with commas. Try:</span>
-        {SAMPLES.map((sample) => (
-          <button
-            key={sample.label}
-            type="button"
-            className="awb-chip"
-            onClick={() => {
-              setQuery(sample.value);
-              void run(sample.value);
-            }}
-          >
-            {sample.label}
-          </button>
-        ))}
+        <span className="awb-lbl">Separate multiple AWBs with commas.</span>
       </div>
 
       <p className="awb-sync-hint">

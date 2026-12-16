@@ -43,7 +43,7 @@ export type PreparedAwbs = { ok: true; awbs: string[] } | { ok: false; error: st
 export function prepareAwbQuery(text: string): PreparedAwbs {
   const parts = splitAwbs(text);
   if (!parts.length) {
-    return { ok: false, error: 'Please enter an AWB number, e.g. 217-1130 0004.' };
+    return { ok: false, error: 'Please enter an AWB number, e.g. XXX-XXXXXXXX.' };
   }
   if (parts.length > AWB_MAX) {
     return { ok: false, error: `You can track up to ${AWB_MAX} AWBs at a time.` };

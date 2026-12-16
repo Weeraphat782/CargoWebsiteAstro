@@ -378,17 +378,17 @@ function demoShipment(partial: {
   };
 }
 
-/** Sample rows for design review. Unknown AWBs are "not found", same as a live miss. */
+/** Sample rows for design review. Prefix 000 is not a carrier; unknown AWBs are "not found". */
 const DEMO_SHIPMENTS: Record<string, AwbFound> = {
-  '217-11300004': demoShipment({
-    awb: '217-11300004',
+  '000-00000000': demoShipment({
+    awb: '000-00000000',
     weight_kg: 746,
     booked: '02 Dec 2026, 11:20',
     received: '11 Dec 2026, 14:05',
     delivered: '15 Dec 2026, 16:39',
   }),
-  '217-11508766': demoShipment({
-    awb: '217-11508766',
+  '000-00000103': demoShipment({
+    awb: '000-00000103',
     weight_kg: 716,
     booked: '28 Nov 2026, 09:45',
     received: '11 Dec 2026, 15:30',

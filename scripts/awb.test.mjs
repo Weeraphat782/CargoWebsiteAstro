@@ -21,21 +21,21 @@ import {
   stepState,
 } from '../src/lib/awb-tracking.ts';
 
-const delivered = '217-11300004';
-const second = '217-11508766';
+const delivered = '000-00000000';
+const second = '000-00000103';
 
 assert.equal(parseAwb(delivered).ok, true);
 assert.equal(parseAwb(delivered).normalized, delivered);
-assert.equal(parseAwb('217-1130 0004').normalized, delivered);
-assert.equal(parseAwb('217 11300004').normalized, delivered);
+assert.equal(parseAwb('000-0000 0000').normalized, delivered);
+assert.equal(parseAwb('000 00000000').normalized, delivered);
 assert.equal(parseAwb(second).ok, true);
 
-const badCheck = parseAwb('217-11300005');
+const badCheck = parseAwb('000-00000001');
 assert.equal(badCheck.ok, false);
 assert.match(badCheck.msg, /check digit/i);
 
-assert.equal(parseAwb('217-1130000A').ok, false);
-assert.equal(parseAwb('217-1130000').ok, false);
+assert.equal(parseAwb('000-0000000A').ok, false);
+assert.equal(parseAwb('000-0000000').ok, false);
 assert.equal(parseAwb('').ok, false);
 
 {
@@ -52,9 +52,9 @@ assert.equal(parseAwb('').ok, false);
   const tooMany = prepareAwbQuery(Array.from({ length: 11 }, () => delivered).join(','));
   assert.equal(tooMany.ok, false);
   assert.match(tooMany.error, /10/);
-  const mixed = prepareAwbQuery(`${delivered}, 217-11300005`);
+  const mixed = prepareAwbQuery(`${delivered}, 000-00000001`);
   assert.equal(mixed.ok, false);
-  assert.match(mixed.error, /217-11300005/);
+  assert.match(mixed.error, /000-00000001/);
   const ok = prepareAwbQuery(`${delivered}, ${delivered}, ${second}`);
   assert.equal(ok.ok, true);
   assert.deepEqual(ok.awbs, [delivered, second]);
@@ -62,7 +62,7 @@ assert.equal(parseAwb('').ok, false);
 
 assert.equal(
   awbStatusUrl(delivered, 'https://cargo.omgexp.com/'),
-  'https://cargo.omgexp.com/api/public/awb-status?awb=217-11300004',
+  `https://cargo.omgexp.com/api/public/awb-status?awb=${delivered}`,
 );
 
 {
@@ -194,14 +194,14 @@ assert.equal(classifyAwbResponse(delivered, 200, { found: false, message: 'Not y
   assert.equal(demo.kind, 'found');
   assert.equal(demo.data.status, 'delivered');
   assert.equal(demo.data.history[0].event_label, 'Delivered');
-  assert.equal(demoLookup('217-00000000').kind, 'not_found');
+  assert.equal(demoLookup('000-00000070').kind, 'not_found');
 }
 
 {
   let calls = 0;
   const fetchImpl = async (url) => {
     calls += 1;
-    assert.match(String(url), /api\/public\/awb-status\?awb=217-11300004/);
+    assert.match(String(url), /api\/public\/awb-status\?awb=000-00000000/);
     return new Response(JSON.stringify({ found: false, awb: delivered, message: 'No shipment found for this AWB yet.' }), {
       status: 404,
       headers: { 'content-type': 'application/json' },
