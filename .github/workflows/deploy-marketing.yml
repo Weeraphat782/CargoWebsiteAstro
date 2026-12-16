@@ -19,6 +19,8 @@ env:
   PUBLIC_CANONICAL_BASE: https://www.omgcargo.tech
   PUBLIC_NOINDEX: "false"
   PUBLIC_GTM_ID: GTM-NLW7B7NP
+  PUBLIC_CARGO_API_BASE: https://cargo.omgexp.com
+  PUBLIC_AWB_TRACKING_DEMO: "false"
 
 jobs:
   deploy:
@@ -48,6 +50,8 @@ jobs:
           PUBLIC_HERO_BG: ${{ env.PUBLIC_HERO_BG }}
           PUBLIC_NOINDEX: ${{ env.PUBLIC_NOINDEX }}
           PUBLIC_GTM_ID: ${{ env.PUBLIC_GTM_ID }}
+          PUBLIC_CARGO_API_BASE: ${{ env.PUBLIC_CARGO_API_BASE }}
+          PUBLIC_AWB_TRACKING_DEMO: ${{ env.PUBLIC_AWB_TRACKING_DEMO }}
           PUBLIC_SUPABASE_URL: ${{ secrets.PUBLIC_SUPABASE_URL }}
           PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.PUBLIC_SUPABASE_ANON_KEY }}
         run: npm run build

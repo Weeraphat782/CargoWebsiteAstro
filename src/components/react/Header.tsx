@@ -1,7 +1,7 @@
 'use client';
 
 import { APP_URL, BRAND_NAME } from '@/lib/site';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type MouseEvent } from 'react';
 
 const loginUrl = `${APP_URL}/site/login`;
 const registerUrl = `${APP_URL}/site/register`;
@@ -27,6 +27,19 @@ export default function Header() {
   useEffect(() => {
     setPathname(window.location.pathname);
   }, []);
+
+  function onTrackClick(event: MouseEvent<HTMLAnchorElement>) {
+    setMobileMenuOpen(false);
+    if (window.location.pathname !== '/') return;
+    event.preventDefault();
+    requestAnimationFrame(() => {
+      document.getElementById('track-awb')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.dispatchEvent(new Event('omgexp:track-focus'));
+      if (window.location.hash !== '#track-awb') {
+        history.replaceState(null, '', `${window.location.pathname}${window.location.search}#track-awb`);
+      }
+    });
+  }
 
   useEffect(() => {
     if (mobileMenuOpen) {
@@ -55,6 +68,18 @@ export default function Header() {
         </a>
 
         <nav className="ml-auto hidden items-center gap-1 md:flex">
+          <a
+            href="/#track-awb"
+            onClick={onTrackClick}
+            className="font-display inline-flex items-center gap-1.5 px-3.5 py-2 text-[14.5px] font-semibold"
+            style={{ color: 'var(--navy-700)', borderBottom: '2px solid transparent', marginBottom: '-2px' }}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true" style={{ color: 'var(--green-600)' }}>
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            Track
+          </a>
           {navLinks.map((link) => {
             const active = isActive(pathname, link.href);
             return (
@@ -112,6 +137,14 @@ export default function Header() {
       {mobileMenuOpen && (
         <div className="border-t border-[var(--line)] bg-white md:hidden">
           <nav className="marketing-container flex flex-col gap-1 py-4">
+            <a
+              href="/#track-awb"
+              onClick={onTrackClick}
+              className="font-display min-h-[44px] px-2 py-3 text-sm font-semibold"
+              style={{ color: 'var(--green-600)' }}
+            >
+              Track AWB
+            </a>
             {navLinks.map((link) => (
               <a
                 key={link.href}

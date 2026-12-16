@@ -27,6 +27,8 @@ Copy `logo.png` and `/public/images/*` from `Tr/public/` if missing.
 | `PUBLIC_SITE_URL` | This site's URL after deploy |
 | `PUBLIC_HERO_BG` | `video` for looping hero mp4, else static image |
 | `PUBLIC_DOCUMENT_DEMO_API_URL` | Tr public document-demo API (home demo) |
+| `PUBLIC_CARGO_API_BASE` | Cargo API origin for AWB tracking. Default `https://cargo.omgexp.com` |
+| `PUBLIC_AWB_TRACKING_DEMO` | `true` shows labelled sample tracking data. Production must be `false` or unset |
 
 ### Hero background video (optional)
 

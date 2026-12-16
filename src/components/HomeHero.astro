@@ -1,4 +1,5 @@
 ---
+import AwbTracker from '@/components/react/AwbTracker';
 import CarrierBoard from '@/components/react/CarrierBoard';
 import { destinationCountryNames } from '@/data/marketing-destinations';
 import {
@@ -19,6 +20,12 @@ const { carrierItems } = Astro.props;
 const mode = getHeroBgMode();
 const countryCount = destinationCountryNames.length;
 const loginUrl = `${APP_URL}/site/login`;
+const awbDemo =
+  import.meta.env.PUBLIC_AWB_TRACKING_DEMO === 'true' || import.meta.env.PUBLIC_AWB_TRACKING_DEMO === '1';
+const cargoApiBase = String(import.meta.env.PUBLIC_CARGO_API_BASE || 'https://cargo.omgexp.com').replace(
+  /\/$/,
+  '',
+);
 
 const heroGradientVideo =
   'linear-gradient(105deg,rgba(13,44,77,.78) 0%,rgba(13,44,77,.55) 42%,rgba(13,44,77,.32) 100%)';
@@ -91,7 +98,8 @@ const heroGradientImage =
         partner GDP warehousing and ISO lab testing, and AI document verification across eight destination
         countries.
       </p>
-      <div class="mt-8 flex flex-wrap gap-3.5">
+      <AwbTracker client:load demo={awbDemo} apiBase={cargoApiBase} />
+      <div class="mt-[22px] flex flex-wrap gap-3.5">
         <a
           href="/contact"
           class="inline-flex items-center gap-2 rounded-[var(--radius-sm)] px-6 py-3.5 text-base font-semibold text-white"

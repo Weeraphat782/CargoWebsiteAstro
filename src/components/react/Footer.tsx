@@ -56,6 +56,9 @@ export default function Footer() {
               Navigation
             </div>
             <nav className="flex flex-col gap-2.5 text-sm">
+              <a href="/#track-awb" className="hover:text-white">
+                Track AWB
+              </a>
               {navLinks.map((link) => (
                 <a key={link.href} href={link.href} className="hover:text-white">
                   {link.label}
