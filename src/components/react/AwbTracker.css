@@ -778,13 +778,18 @@
   }
 
   .awb-tracker textarea {
-    min-height: 54px;
+    min-height: 72px;
     padding-top: 15px;
+    padding-right: 84px;
     padding-bottom: 15px;
   }
 
   .awb-tracker textarea::placeholder {
     font-size: 15px;
+  }
+
+  .awb-sync-hint {
+    padding-right: 76px;
   }
 
   .awb-track-btn {
