@@ -81,32 +81,47 @@ function place(value: unknown): AwbPlace | null {
   return { code, name };
 }
 
+/** Received is inferred, not an airline milestone. Drop it even when the API still sends it. */
+export function isReceivedStep(key: string | null | undefined, label: string | null | undefined): boolean {
+  if ((key ?? '').toLowerCase() === 'received') return true;
+  return /^received\b/i.test(label ?? '');
+}
+
 function milestones(value: unknown): AwbMilestone[] {
   if (!Array.isArray(value)) return [];
-  return value.map((item, index) => {
+  return value.flatMap((item, index) => {
     const row = item && typeof item === 'object' ? (item as Record<string, unknown>) : {};
-    return {
-      key: str(row.key) ?? `step-${index}`,
-      label: str(row.label) ?? 'Update',
-      done: row.done === true,
-      time: str(row.time),
-      location_code: str(row.location_code),
-      location_name: str(row.location_name),
-    };
+    const key = str(row.key) ?? `step-${index}`;
+    const label = str(row.label) ?? 'Update';
+    if (isReceivedStep(key, label)) return [];
+    return [
+      {
+        key,
+        label,
+        done: row.done === true,
+        time: str(row.time),
+        location_code: str(row.location_code),
+        location_name: str(row.location_name),
+      },
+    ];
   });
 }
 
 function history(value: unknown): AwbHistoryEvent[] {
   if (!Array.isArray(value)) return [];
-  return value.map((item) => {
+  return value.flatMap((item) => {
     const row = item && typeof item === 'object' ? (item as Record<string, unknown>) : {};
-    return {
-      time: str(row.time),
-      event_label: str(row.event_label) ?? 'Update',
-      location_code: str(row.location_code),
-      location_name: str(row.location_name),
-      flight: str(row.flight),
-    };
+    const event_label = str(row.event_label) ?? 'Update';
+    if (isReceivedStep(str(row.key), event_label)) return [];
+    return [
+      {
+        time: str(row.time),
+        event_label,
+        location_code: str(row.location_code),
+        location_name: str(row.location_name),
+        flight: str(row.flight),
+      },
+    ];
   });
 }
 
@@ -340,7 +355,6 @@ export function planePercent(steps: AwbMilestone[]): number {
 
 export function stepState(steps: AwbMilestone[], index: number): 'done' | 'skipped' | 'current' | 'pending' {
   if (steps[index]?.done) return 'done';
-  // Received is always done:false. If a later milestone is already done, don't treat the gap as the current step.
   const laterDone = steps.slice(index + 1).some((step) => step.done);
   if (laterDone) return 'skipped';
   const firstOpen = steps.findIndex((step, i) => !step.done && !steps.slice(i + 1).some((later) => later.done));
@@ -351,7 +365,6 @@ function demoShipment(partial: {
   awb: string;
   weight_kg: number;
   booked: string;
-  received: string;
   delivered: string;
   shipper_name: string;
   consignee_name: string;
@@ -374,7 +387,6 @@ function demoShipment(partial: {
     omg_ref: partial.omg_ref,
     milestones: [
       { key: 'booked', label: 'Booked', done: true, time: partial.booked, location_code: 'BKK', location_name: 'Bangkok' },
-      { key: 'received', label: 'Received at BKK', done: true, time: partial.received, location_code: 'BKK', location_name: 'Bangkok' },
       { key: 'departed', label: 'Departed', done: true, time: '14 Dec 2026, 23:55', location_code: 'BKK', location_name: 'Bangkok' },
       { key: 'arrived', label: 'Arrived', done: true, time: '15 Dec 2026, 06:40', location_code: 'ZRH', location_name: 'Zurich' },
       { key: 'delivered', label: 'Delivered', done: true, time: partial.delivered, location_code: 'ZRH', location_name: 'Zurich' },
@@ -383,7 +395,6 @@ function demoShipment(partial: {
       { time: partial.delivered, event_label: 'Delivered', location_code: 'ZRH', location_name: 'Zurich', flight: null },
       { time: '15 Dec 2026, 06:40', event_label: 'Arrived', location_code: 'ZRH', location_name: 'Zurich', flight: null },
       { time: '14 Dec 2026, 23:55', event_label: 'Departed on TG970', location_code: 'BKK', location_name: 'Bangkok', flight: 'TG970' },
-      { time: partial.received, event_label: 'Received at BKK', location_code: 'BKK', location_name: 'Bangkok', flight: null },
       { time: partial.booked, event_label: 'Booked', location_code: 'BKK', location_name: 'Bangkok', flight: null },
     ],
     last_synced_at: '2026-12-16T02:00:00+07:00',
@@ -396,7 +407,6 @@ const DEMO_SHIPMENTS: Record<string, AwbFound> = {
     awb: '000-00000000',
     weight_kg: 746,
     booked: '02 Dec 2026, 11:20',
-    received: '11 Dec 2026, 14:05',
     delivered: '15 Dec 2026, 16:39',
     shipper_name: 'Example Shipper Ltd',
     consignee_name: 'Example Consignee GmbH',
@@ -406,7 +416,6 @@ const DEMO_SHIPMENTS: Record<string, AwbFound> = {
     awb: '000-00000103',
     weight_kg: 716,
     booked: '28 Nov 2026, 09:45',
-    received: '11 Dec 2026, 15:30',
     delivered: '15 Dec 2026, 16:41',
     shipper_name: 'Sample Export Co',
     consignee_name: 'Sample Import AG',

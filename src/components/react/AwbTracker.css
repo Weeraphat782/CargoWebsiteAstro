@@ -513,7 +513,7 @@
   margin: 0;
   padding: 34px 20px 18px;
   display: grid;
-  grid-template-columns: repeat(var(--awb-steps, 5), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--awb-steps, 4), minmax(0, 1fr));
 }
 
 .awb-timeline li {

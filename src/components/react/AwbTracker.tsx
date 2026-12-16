@@ -15,6 +15,7 @@ import {
   placeSubtitle,
   planePercent,
   rateLimitMessage,
+  isReceivedStep,
   stepState,
   type AwbFound,
   type AwbLookup,
@@ -458,7 +459,9 @@ function FoundCard({ data }: { data: AwbFound }) {
   const tone = badgeTone(data.status, data.status_label);
   const note = onwardNote(data.destination, data.final_destination);
   const cargo = piecesWeightLines(data);
-  const percent = planePercent(data.milestones);
+  const steps = data.milestones.filter((step) => !isReceivedStep(step.key, step.label));
+  const events = data.history.filter((event) => !isReceivedStep(null, event.event_label));
+  const percent = planePercent(steps);
   const destSubtitle = placeSubtitle(data.destination);
 
   return (
@@ -521,10 +524,10 @@ function FoundCard({ data }: { data: AwbFound }) {
         <span>Status is synced from airline systems once a day, so the latest movement may take up to 24 hours to appear.</span>
       </p>
 
-      {data.milestones.length > 0 && (
-        <ol className="awb-timeline" aria-label="Shipment progress" style={{ ['--awb-steps' as string]: data.milestones.length }}>
-          {data.milestones.map((step, index) => {
-            const state = stepState(data.milestones, index);
+      {steps.length > 0 && (
+        <ol className="awb-timeline" aria-label="Shipment progress" style={{ ['--awb-steps' as string]: steps.length }}>
+          {steps.map((step, index) => {
+            const state = stepState(steps, index);
             const when = formatEventTime(step.time, step.location_code);
             const where = when ? displayPlace(step.location_name, step.location_code) : '';
             return (
@@ -589,13 +592,13 @@ function FoundCard({ data }: { data: AwbFound }) {
 
       <div className="awb-history">
         <h3>Shipment history</h3>
-        {data.history.length === 0 ? (
+        {events.length === 0 ? (
           <p className="awb-hint" style={{ margin: 0, color: 'var(--muted)', fontSize: '13.5px' }}>
             No movements recorded yet.
           </p>
         ) : (
           <ol>
-            {data.history.map((event, index) => (
+            {events.map((event, index) => (
               <HistoryRow key={`${event.time}-${event.event_label}-${index}`} event={event} />
             ))}
           </ol>

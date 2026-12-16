@@ -11,6 +11,7 @@ import {
   formatEventTime,
   formatSyncedBangkok,
   historyDetail,
+  isReceivedStep,
   lastUpdatedLabel,
   lookupAwb,
   normalizeFound,
@@ -83,6 +84,7 @@ assert.equal(
       { key: 'received', label: 'Received at BKK', done: false, time: null, location_code: null, location_name: null },
     ],
     history: [
+      { time: '2026-12-11T14:05:00', event_label: 'Received at BKK', location_code: 'BKK', location_name: 'Bangkok', flight: null },
       { time: '2026-12-02T11:20:00', event_label: 'Booked', location_code: 'BKK', location_name: 'Bangkok', flight: null },
     ],
     last_synced_at: '2026-12-16T02:00:00+07:00',
@@ -93,13 +95,13 @@ assert.equal(
   assert.equal(found.data.consignee_name, null);
   assert.equal(found.data.omg_ref, null);
   assert.equal(found.data.pieces, null);
-  assert.equal(found.data.milestones[1].time, null);
+  assert.deepEqual(found.data.milestones.map((step) => step.key), ['booked']);
+  assert.deepEqual(found.data.history.map((event) => event.event_label), ['Booked']);
   assert.equal(formatEventTime(found.data.milestones[0].time), '02 Dec 2026, 11:20');
   assert.equal(formatSyncedBangkok(found.data.last_synced_at), '16 Dec 2026 02:00 (Bangkok time)');
   assert.equal(onwardNote(found.data.destination, found.data.final_destination), 'Onward to Prague (PRG)');
   assert.deepEqual(piecesWeightLines(found.data), { pieces: '72 cartons / 5 pallets', weight: '746 kg gross' });
   assert.equal(stepState(found.data.milestones, 0), 'done');
-  assert.equal(stepState(found.data.milestones, 1), 'current');
   assert.equal(planePercent(found.data.milestones), 10);
 }
 
@@ -197,12 +199,16 @@ assert.equal(classifyAwbResponse(delivered, 200, { found: false, message: 'Not y
   assert.equal(displayPlace(live.origin.name, live.origin.code), 'Bangkok (BKK)');
   assert.equal(displayPlace(live.destination.name, live.destination.code), 'Zurich (ZRH)');
   assert.equal(onwardNote(live.destination, live.final_destination), 'Onward to Prague (PRG)');
+  assert.deepEqual(
+    live.milestones.map((step) => step.key),
+    ['booked', 'departed', 'arrived', 'delivered'],
+  );
+  assert.equal(live.milestones.some((step) => isReceivedStep(step.key, step.label)), false);
   assert.equal(stepState(live.milestones, 0), 'done');
-  assert.equal(stepState(live.milestones, 1), 'skipped');
-  assert.equal(stepState(live.milestones, 2), 'done');
-  assert.equal(stepState(live.milestones, 3), 'current');
-  assert.equal(stepState(live.milestones, 4), 'pending');
-  assert.equal(formatEventTime(live.milestones[2].time, 'BKK'), '15 Dec 2026, 01:00');
+  assert.equal(stepState(live.milestones, 1), 'done');
+  assert.equal(stepState(live.milestones, 2), 'current');
+  assert.equal(stepState(live.milestones, 3), 'pending');
+  assert.equal(formatEventTime(live.milestones[1].time, 'BKK'), '15 Dec 2026, 01:00');
   assert.equal(historyDetail(live.history[0]), 'In transit');
   assert.equal(formatEventTime(live.history[0].time), '15 Dec 2026, 08:00');
   assert.equal(badgeTone(live.status, live.status_label), 'transit');
@@ -220,6 +226,9 @@ assert.equal(classifyAwbResponse(delivered, 200, { found: false, message: 'Not y
   assert.equal(demo.data.consignee_name, 'Example Consignee GmbH');
   assert.equal(demo.data.omg_ref, 'OMG000001');
   assert.equal(demo.data.history[0].event_label, 'Delivered');
+  assert.equal(demo.data.milestones.some((step) => isReceivedStep(step.key, step.label)), false);
+  assert.equal(demo.data.history.some((event) => isReceivedStep(null, event.event_label)), false);
+  assert.equal(demo.data.milestones.length, 4);
   assert.equal(demoLookup('000-00000070').kind, 'not_found');
 }
 
